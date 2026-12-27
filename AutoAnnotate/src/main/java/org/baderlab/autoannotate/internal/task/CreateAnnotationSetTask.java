@@ -421,6 +421,9 @@ public class CreateAnnotationSetTask extends AbstractTask implements ObservableT
 	
 	
 	private String generateCommandResponseJson() {
+		if(builder == null) // no clusters were found
+			return "[]";
+		
 		Gson gson = new Gson();
 		StringWriter stringWriter = new StringWriter();
 		JsonWriter writer = new JsonWriter(stringWriter);

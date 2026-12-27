@@ -2,6 +2,7 @@ package org.baderlab.autoannotate;
 
 import static org.baderlab.autoannotate.NetworkTestUtil.createNode;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import java.util.HashMap;
@@ -15,11 +16,13 @@ import org.baderlab.autoannotate.internal.model.ModelManager;
 import org.baderlab.autoannotate.internal.task.AnnotationSetTaskParamters;
 import org.baderlab.autoannotate.internal.task.CreateAnnotationSetTask;
 import org.baderlab.autoannotate.util.LogSilenceRule;
+import org.baderlab.autoannotate.util.SerialTestTaskManager;
 import org.cytoscape.model.CyNetwork;
 import org.cytoscape.model.CyNetworkFactory;
 import org.cytoscape.model.CyNetworkManager;
 import org.cytoscape.model.CyNode;
 import org.cytoscape.view.model.CyNetworkView;
+import org.cytoscape.work.json.JSONResult;
 import org.cytoscape.work.undo.UndoSupport;
 import org.jukito.JukitoRunner;
 import org.jukito.UseModules;
@@ -115,6 +118,23 @@ public class TestCreateAnnotationSetTask {
 			assertEquals(1, cluster6.getNodeCount());
 			assertTrue(cluster6.contains(nodes.get("n9")));
 		}
+	}
+	
+	
+	@Test
+	public void testNoClusters() {
+		CyNetwork network = networkView.getModel();
+		for(CyNode node : nodes.values()) {
+			network.getRow(node).set(NetworkTestUtil.CLUSTER_COL, null);
+		}
+		
+		CreateAnnotationSetTask task = taskFactory.create(NetworkTestUtil.basicBuilder(networkView).build());
+		new SerialTestTaskManager().execute(task);
+		
+		// The results of a command must be available even if there are no clusters.
+		assertEquals("[]", task.getResults(String.class));
+		assertEquals("[]", task.getResults(JSONResult.class).getJSON());
+		assertNull(task.getResults(AnnotationSet.class));
 	}
 
 }
